@@ -13,7 +13,7 @@ test('pricing cards, application labels and submitted amounts agree', () => {
     ['workout-plan', 30, 330],
     ['plan-intro', 80, 850],
     ['online', 50, 550],
-    ['in-person', 90, 750],
+    ['in-person', 90, 990],
   ]) {
     const links = home.split('href="apply.html?plan=' + plan + '"');
     assert.equal(links.length, 3, plan);
@@ -46,4 +46,20 @@ test('both forms require an explicit successful response before resetting', asyn
     assert.match(read(page), /form-delivery\.js[\s\S]+(?:contact|application)-form\.js/);
   }
   assert.ok(read('.cpanel.yml').includes('form-delivery.js'));
+});
+
+test('four-week packages show the correct totals in both currencies', () => {
+  const home = read('index.html');
+  for (const [plan, eight, twelve] of [
+    ['online', [360, 3960], [510, 5610]],
+    ['in-person', [640, 7040], [900, 9900]],
+  ]) {
+    const card = home.split('<details').slice(1).find(part => part.includes('apply.html?plan=' + plan + '"') && part.includes('pricing-card-body'));
+    for (const [count, [eur, sek]] of [[8, eight], [12, twelve]]) {
+      const row = card.split('\n').find(line => line.includes('<li>' + count + ' '));
+      assert.ok(row.includes('data-eur="€' + eur + '"'));
+      assert.ok(row.includes('data-sek="' + sek.toLocaleString('en-US') + ' kr"'));
+      assert.ok(row.includes('>€' + eur + '</span>'));
+    }
+  }
 });
