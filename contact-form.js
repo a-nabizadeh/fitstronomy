@@ -46,13 +46,12 @@ async function submitContactForm(event) {
   const form = event.currentTarget;
   const submitButton = form.querySelector('button[type="submit"]');
 
-  if (!submitButton || !form.checkValidity()) {
+  if (!submitButton || submitButton.disabled || !form.checkValidity()) {
     return;
   }
 
   if (hasContactHoneypotValue(form)) {
-    form.reset();
-    setContactStatus('Message sent successfully. I will get back to you soon.', 'success');
+    setContactStatus('Please leave the anti-spam fields empty and try again.', 'error');
     return;
   }
 
@@ -75,20 +74,7 @@ async function submitContactForm(event) {
   setContactStatus('Sending your message...', 'pending');
 
   try {
-    const response = await fetch(endpoint, {
-      method: 'POST',
-      body: formData,
-      headers: {
-        Accept: 'application/json',
-      },
-      credentials: 'omit',
-      referrerPolicy: 'strict-origin-when-cross-origin',
-    });
-
-    if (!response.ok) {
-      throw new Error('Form submission failed.');
-    }
-
+    await sendCoachingForm(endpoint, formData);
     form.reset();
     setContactStatus('Message sent successfully. I will get back to you soon.', 'success');
   } catch (error) {

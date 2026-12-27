@@ -15,11 +15,15 @@
     }
 
     hamburger.addEventListener('click', toggleOpen);
-    hamburger.addEventListener('keydown', function (event) {
-      if (event.key === 'Enter' || event.key === ' ') {
-        event.preventDefault();
-        toggleOpen();
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && navLinks.classList.contains('open')) {
+        setOpen(false);
+        hamburger.focus();
       }
+    });
+
+    document.addEventListener('click', function (event) {
+      if (!event.target.closest('.site-nav')) setOpen(false);
     });
 
     navLinks.addEventListener('click', function (event) {
@@ -52,7 +56,7 @@
   }
 
   function shouldPlayIntro() {
-    if (isReturningFromApply()) return false;
+    if (isReturningFromApply() || window.location.hash) return false;
 
     var entries = performance.getEntriesByType ? performance.getEntriesByType('navigation') : null;
     var navigationType = entries && entries.length ? entries[0].type : null;
@@ -96,12 +100,8 @@
       }, 750);
     }
 
-    var returningFromApply = isReturningFromApply();
     var playIntro = shouldPlayIntro();
     markIntroSeen();
-    if (returningFromApply) {
-      window.history.replaceState(null, '', window.location.pathname + window.location.hash);
-    }
 
     if (reducedMotion || !playIntro) {
       intro.style.display = 'none';
@@ -383,19 +383,6 @@
     }
   }
 
-  function setupPageReset() {
-    if (window.location.hash) {
-      history.replaceState(null, '', window.location.pathname);
-      window.scrollTo(0, 0);
-    }
-
-    window.addEventListener('load', function () {
-      setTimeout(function () {
-        window.scrollTo(0, 0);
-      }, 0);
-    });
-  }
-
   function setupStatsAnimation() {
     var stats = document.getElementById('statsBar');
     if (!stats) return;
@@ -520,31 +507,38 @@
   }
 
   function setupCurrencySwitcher() {
-    var currentCurrency = 'eur';
+    function display(currency) {
+      document.querySelectorAll('.currency-btn').forEach(function (button) {
+        var active = button.dataset.currency === currency;
+        button.classList.toggle('is-active', active);
+        button.setAttribute('aria-pressed', String(active));
+      });
+      document.querySelectorAll('.price-value').forEach(function (element) {
+        element.textContent = element.dataset[currency];
+      });
+      document.querySelectorAll('a[href^="apply.html"]').forEach(function (link) {
+        var url = new URL(link.href);
+        if (currency === 'sek') url.searchParams.set('currency', 'sek');
+        else url.searchParams.delete('currency');
+        link.href = url.href;
+      });
+    }
 
     document.querySelectorAll('.currency-btn').forEach(function (button) {
       button.addEventListener('click', function () {
-        var currency = button.dataset.currency;
-        if (!['eur', 'sek'].includes(currency) || currency === currentCurrency) return;
-
-        currentCurrency = currency;
-        document.querySelectorAll('.currency-btn').forEach(function (otherButton) {
-          var isActive = otherButton.dataset.currency === currency;
-          otherButton.classList.toggle('is-active', isActive);
-          otherButton.setAttribute('aria-pressed', String(isActive));
-        });
-
-        document.querySelectorAll('.price-value').forEach(function (element) {
-          element.textContent = element.dataset[currency] || '';
-        });
+        var url = new URL(window.location.href);
+        if (button.dataset.currency === 'sek') url.searchParams.set('currency', 'sek');
+        else url.searchParams.delete('currency');
+        history.replaceState(history.state, '', url.href);
+        display(button.dataset.currency);
       });
     });
+    if (new URLSearchParams(location.search).get('currency') === 'sek') display('sek');
   }
 
   setupNavigation();
   setupIntro();
   setupCoachingCycle();
-  setupPageReset();
   setupStatsAnimation();
   setupNutritionDisclosure();
   setupServiceCards();

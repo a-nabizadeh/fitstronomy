@@ -12,6 +12,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="favicon/favicon-180x180.png">
 <link rel="manifest" href="favicon/site.webmanifest">
 <meta name="theme-color" content="#0a0a0f">
+<meta name="description" content="Apply for online or in-person coaching with Armin Nabizadeh. Share your goals, training experience and preferred plan.">
 <title>Apply For Coaching · Armin Nabizadeh</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -368,7 +369,9 @@
     padding: 24px;
   }
 
-  .success-overlay.is-visible {
+  .success-overlay[open] {
+    width: 100%; height: 100%; max-width: none; max-height: none;
+    border: 0; color: inherit; margin: 0; overflow: auto;
     display: flex;
   }
 
@@ -464,7 +467,8 @@
     letter-spacing: 1px;
   }
   .selected-plan-copy strong { font-size: 15px; }
-  .selected-plan a {
+  .selected-plan button {
+    background: none; border: none; cursor: pointer; min-height: 44px;
     color: var(--red);
     font-size: 13px;
     text-decoration: none;
@@ -726,13 +730,15 @@
           </div>
           <p>Usually takes 5–8 minutes. You will review goals, training background, safety screening, and coaching preferences.</p>
         </div>
+        <p class="form-privacy">Please leave out medical details, injuries and medications. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a></p>
         <div class="selected-plan" id="selectedPlanNotice" hidden>
           <div class="selected-plan-copy">
             <span>Selected coaching option</span>
             <strong id="selectedPlanName"></strong>
           </div>
-          <a href="index.html?from=apply#pricing-overview">Change</a>
+          <button type="button" id="changePlan" aria-expanded="false" aria-controls="planPicker">Change plan</button>
         </div>
+        <select id="planPicker" aria-label="Change coaching option" hidden></select>
         <form
           class="application-form"
           id="applicationForm"
@@ -742,7 +748,6 @@
           <input type="hidden" name="access_key" value="9183abf9-58bc-42ac-a1d8-88a473420cde">
           <input type="hidden" name="subject" value="New Coaching Application from Fitstronomy">
           <input type="hidden" name="_subject" value="New Fitstronomy coaching application">
-          <input type="hidden" name="_captcha" value="false">
           <div class="hidden-field" aria-hidden="true">
             <label>Leave this field empty
               <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" data-honeypot>
@@ -904,10 +909,10 @@
               <fieldset class="form-field full">
                 <legend class="field-label">Which option are you applying for?</legend>
                 <div class="choice-grid">
-                  <label class="choice"><input type="radio" name="package_interest" value="Workout Plan, 30 euro per program" data-plan="workout-plan" required><span>Workout Plan, €30 per program</span></label>
-                  <label class="choice"><input type="radio" name="package_interest" value="Plan + Intro Session, 80 euro package" data-plan="plan-intro"><span>Plan + Intro Session, €80 package</span></label>
-                  <label class="choice"><input type="radio" name="package_interest" value="In-Person Coaching, 70 euro per session" data-plan="in-person"><span>In-Person Coaching, €70 per session</span></label>
-                  <label class="choice"><input type="radio" name="package_interest" value="Online Coaching, 35 euro per session" data-plan="online"><span>Online Coaching, €35 per session</span></label>
+                  <label class="choice"><input type="radio" name="package_interest" value="Workout Plan, 30 euro per program" data-sek="Workout Plan, 330 kr per program" data-plan="workout-plan" required><span>Workout Plan, €30 per program</span></label>
+                  <label class="choice"><input type="radio" name="package_interest" value="Plan + Intro Session, 80 euro package" data-sek="Plan + Intro Session, 850 kr package" data-plan="plan-intro"><span>Plan + Intro Session, €80 package</span></label>
+                  <label class="choice"><input type="radio" name="package_interest" value="In-Person Coaching, 90 euro per session" data-sek="In-Person Coaching, 750 kr per session" data-plan="in-person"><span>In-Person Coaching, €90 per session</span></label>
+                  <label class="choice"><input type="radio" name="package_interest" value="Online Coaching, 50 euro per session" data-sek="Online Coaching, 350 kr per session" data-plan="online"><span>Online Coaching, €50 per session</span></label>
                   <label class="choice"><input type="radio" name="package_interest" value="Not sure yet"><span>Not sure yet</span></label>
                 </div>
               </fieldset>
@@ -939,21 +944,22 @@
       </section>
     </div>
   </div>
-  <div class="success-overlay" id="successOverlay">
+  <dialog class="success-overlay" id="successOverlay" aria-labelledby="successTitle" aria-describedby="successMessage">
     <div class="success-card">
       <div class="success-tick">
         <svg viewBox="0 0 24 24">
           <polyline points="20 6 9 17 4 12"/>
         </svg>
       </div>
-      <div class="success-title">Application Sent!</div>
-      <p class="success-message">
+      <div class="success-title" id="successTitle">Application Sent!</div>
+      <p class="success-message" id="successMessage">
         Thank you, your application has been received.<br>
         I will review it and get back to you soon.
       </p>
       <a href="index.html?from=apply" class="success-back">← Back to site</a>
     </div>
-  </div>
+  </dialog>
+  <script src="form-delivery.js"></script>
   <script src="application-form.js"></script>
   <script src="analytics.js"></script>
 </body>

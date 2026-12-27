@@ -12,6 +12,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="favicon/favicon-180x180.png">
 <link rel="manifest" href="favicon/site.webmanifest">
 <meta name="theme-color" content="#0a0a0f">
+<meta name="description" content="Explore personal training and online coaching with Armin Nabizadeh. Compare plans, estimate nutrition needs and request a free consultation.">
 <title>Armin Nabizadeh · Personal Trainer</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -59,7 +60,7 @@
   .nav-links button:hover { color: var(--text); }
   .nav-links .nav-cta { background: var(--red); color: #fff; padding: 10px 22px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; }
   .nav-links .nav-cta:hover { background: var(--red-dark); color: #fff; }
-  .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; }
+  .hamburger { background: transparent; border: 0; width: 44px; height: 44px; align-items: center; justify-content: center; display: none; flex-direction: column; gap: 5px; cursor: pointer; }
   .hamburger span { width: 22px; height: 1.5px; background: var(--text); display: block; transition: transform 0.25s, opacity 0.25s; transform-origin: center; }
   .hamburger.open span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
   .hamburger.open span:nth-child(2) { opacity: 0; transform: scaleX(0); }
@@ -1349,9 +1350,9 @@
     <button type="button" data-open-pricing>Pricing</button>
     <a href="apply.html" class="nav-cta">Apply Now</a>
   </div>
-  <div class="hamburger" role="button" tabindex="0" aria-controls="navLinks" aria-expanded="false">
+  <button type="button" class="hamburger" aria-label="Main menu" aria-controls="navLinks" aria-expanded="false">
     <span></span><span></span><span></span>
-  </div>
+  </button>
 </nav>
 
 <section class="hero" id="home">
@@ -1615,13 +1616,13 @@
       </article>
       <article class="pricing-preview-item" style="--tone: #9D7CFF">
         <h3>Online Coaching</h3>
-        <div class="pricing-preview-price"><span class="price-value" data-eur="€35" data-sek="350 kr">€35</span> <small>/ session</small></div>
+        <div class="pricing-preview-price"><span class="price-value" data-eur="€50" data-sek="350 kr">€50</span> <small>/ session</small></div>
         <p>For a scheduled remote check-in, programming guidance, and accountability.</p>
         <a class="pricing-preview-cta" href="apply.html?plan=online">Choose Plan</a>
       </article>
       <article class="pricing-preview-item" style="--tone: #B08CFF">
         <h3>In-Person Coaching</h3>
-        <div class="pricing-preview-price"><span class="price-value" data-eur="€70" data-sek="750 kr">€70</span> <small>/ session</small></div>
+        <div class="pricing-preview-price"><span class="price-value" data-eur="€90" data-sek="750 kr">€90</span> <small>/ session</small></div>
         <p>For hands-on coaching, live feedback, and accountability.</p>
         <a class="pricing-preview-cta" href="apply.html?plan=in-person">Choose Plan</a>
       </article>
@@ -1647,7 +1648,7 @@
           <li style="--dot:#B08CFF">PhD &middot; data scientist</li>
           <li style="--dot:#FF5C7A">Online &amp; in person</li>
         </ul>
-        <a class="ig" href="https://instagram.com/fitsronomy" target="_blank" rel="noopener" aria-label="Follow Fitsronomy on Instagram">
+        <a class="ig" href="https://instagram.com/fitsronomy" target="_blank" rel="noopener" aria-label="Follow Fitstronomy on Instagram">
           <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <defs>
               <linearGradient id="igGrad" x1="0%" y1="100%" x2="100%" y2="0%">
@@ -1908,7 +1909,7 @@
         <summary>
           <span class="pricing-badge">Premium</span>
           <span class="pricing-card-title">In-Person Coaching</span>
-          <span class="pricing-price"><span class="price-value" data-eur="€70" data-sek="750 kr">€70</span><small>/ session</small></span>
+          <span class="pricing-price"><span class="price-value" data-eur="€90" data-sek="750 kr">€90</span><small>/ session</small></span>
         </summary>
         <div class="pricing-card-body">
           <p>Hands-on personal training with live coaching, form correction, and accountability.</p>
@@ -1925,7 +1926,7 @@
         <summary>
           <span class="pricing-badge">Remote</span>
           <span class="pricing-card-title">Online Coaching</span>
-          <span class="pricing-price"><span class="price-value" data-eur="€35" data-sek="350 kr">€35</span><small>/ session</small></span>
+          <span class="pricing-price"><span class="price-value" data-eur="€50" data-sek="350 kr">€50</span><small>/ session</small></span>
         </summary>
         <div class="pricing-card-body">
           <p>Each session is a scheduled remote coaching check-in for programming guidance, progress review, and accountability.</p>
@@ -1973,7 +1974,6 @@
         <input type="hidden" name="access_key" value="226dc391-9b56-4c15-b127-9ad7a49bf174">
         <input type="hidden" name="subject" value="New Contact Message from Fitstronomy">
         <input type="hidden" name="_subject" value="New Fitstronomy contact form enquiry">
-        <input type="hidden" name="_captcha" value="false">
         <div class="hidden-field" aria-hidden="true">
           <label>Leave this field empty
             <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" data-honeypot>
@@ -1982,10 +1982,15 @@
             <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" data-honeypot>
           </label>
         </div>
-        <input type="text" name="name" placeholder="Your name" maxlength="80" required>
-        <input type="email" name="email" placeholder="Your email" maxlength="254" required>
-        <input type="text" name="goal" placeholder="Your goal (e.g. lose weight, build muscle)" maxlength="180">
-        <textarea name="message" placeholder="Tell me a bit about yourself and what you're looking for..." maxlength="2000" required></textarea>
+        <label for="contactName">Name</label>
+        <input id="contactName" autocomplete="name" type="text" name="name" placeholder="Your name" maxlength="80" required>
+        <label for="contactEmail">Email</label>
+        <input id="contactEmail" autocomplete="email" type="email" name="email" placeholder="Your email" maxlength="254" required>
+        <p class="form-privacy">Please leave out medical details, injuries and medications. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a></p>
+        <label for="contactGoal">Training goal (optional)</label>
+        <input id="contactGoal" type="text" name="goal" placeholder="Your goal (e.g. lose weight, build muscle)" maxlength="180">
+        <label for="contactMessage">Message</label>
+        <textarea id="contactMessage" name="message" placeholder="Tell me a bit about yourself and what you're looking for..." maxlength="2000" required></textarea>
         <button type="submit">Send Message</button>
         <div class="contact-status" id="contactStatus" aria-live="polite"></div>
       </form>
@@ -2023,6 +2028,7 @@
 </footer>
 
 <script src="nutrition-calculator.js?v=nutrition-flow-3"></script>
+<script src="form-delivery.js"></script>
 <script src="contact-form.js"></script>
 <script src="pricing-modal.js"></script>
 <script src="https://unpkg.com/body-muscles@1.0.0/dist/umd/body-muscles.umd.min.js" integrity="sha384-TiJRzXzqcxvNgiBKWWkxSCFrWUGxw0O83AYli/tNrFXIl2xxMX4P3PyqtIjUQDgj" crossorigin="anonymous" referrerpolicy="no-referrer"></script>

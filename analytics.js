@@ -3,6 +3,8 @@
 
   var measurementId = 'G-JW5VSQTHQJ';
   var consentKey = 'fitsronomy:analytics-consent';
+  var disableKey = 'ga-disable-' + measurementId;
+  window[disableKey] = true;
   var loaded = false;
   var banner = null;
 
@@ -36,10 +38,10 @@
   }
 
   function loadAnalytics() {
+    window[disableKey] = false;
+    window.gtag('consent', 'update', { analytics_storage: 'granted' });
     if (loaded) return;
     loaded = true;
-
-    window.gtag('consent', 'update', { analytics_storage: 'granted' });
 
     var script = document.createElement('script');
     script.async = true;
@@ -74,16 +76,29 @@
     banner = null;
   }
 
-  function choose(value) {
-    saveConsent(value);
+  function applyConsent(value) {
     if (value === 'granted') {
       loadAnalytics();
     } else {
+      window[disableKey] = true;
       window.gtag('consent', 'update', { analytics_storage: 'denied' });
       clearAnalyticsCookies();
     }
     removeBanner();
   }
+
+  function choose(value) {
+    saveConsent(value);
+    applyConsent(value);
+  }
+
+  window.addEventListener('storage', function (event) {
+    if (event.key === consentKey || event.key === null) applyConsent(getConsent());
+  });
+
+  window.addEventListener('pageshow', function (event) {
+    if (event.persisted) applyConsent(getConsent());
+  });
 
   function showBanner() {
     if (banner) return;
@@ -116,7 +131,9 @@
 
   function showBannerWhenReady() {
     if (document.body.classList.contains('intro-pending')) {
-      document.addEventListener('intro:finished', showBanner, { once: true });
+      document.addEventListener('intro:finished', function () {
+        if (!getConsent()) showBanner();
+      }, { once: true });
       return;
     }
 
@@ -129,9 +146,10 @@
     showBanner();
   });
 
-  if (getConsent() === 'granted') {
-    loadAnalytics();
-  } else if (getConsent() !== 'denied') {
+  var initialConsent = getConsent();
+  if (initialConsent === 'granted' || initialConsent === 'denied') {
+    applyConsent(initialConsent);
+  } else {
     showBannerWhenReady();
   }
 })();

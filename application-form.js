@@ -11,7 +11,8 @@
   var validationSummary = document.getElementById('applicationValidationSummary');
   var selectedPlanNotice = document.getElementById('selectedPlanNotice');
   var selectedPlanName = document.getElementById('selectedPlanName');
-  var enforceApplicationRequiredFields = true;
+  var planPicker = document.getElementById('planPicker');
+  var changePlan = document.getElementById('changePlan');
   var trustedEndpoint = 'https://api.web3forms.com/submit';
   var maxPayloadCharacters = 15000;
   var currentWizardStep = 0;
@@ -46,6 +47,7 @@
     var legend = fieldset?.querySelector('legend');
     if (legend) return legend.textContent.trim();
 
+    if (field.type === 'checkbox') return field.closest('label')?.textContent.trim();
     var fieldContainer = field.closest('.form-field');
     var label = fieldContainer?.querySelector('label');
     return label?.textContent.trim() || field.name || 'Required field';
@@ -69,7 +71,8 @@
 
     validationSummary.replaceChildren(heading, list);
     validationSummary.hidden = false;
-    validationSummary.focus();
+    fields[0].focus({ preventScroll: true });
+    validationSummary.scrollIntoView({ block: 'center' });
   }
 
   function setWizardStep(index, shouldScroll) {
@@ -117,13 +120,19 @@
   }
 
   function validateFields(fields) {
-    if (!enforceApplicationRequiredFields) return true;
+    var groups = new Set();
 
     var invalidFields = Array.from(fields).filter(function (field) {
+      if (field.type === 'radio') {
+        if (groups.has(field.name)) return false;
+        groups.add(field.name);
+      }
       return !field.checkValidity();
     });
 
     if (invalidFields.length) {
+      var step = wizardSections.indexOf(invalidFields[0].closest('.form-section'));
+      if (step >= 0 && step !== currentWizardStep) setWizardStep(step);
       showValidationSummary(invalidFields);
       return false;
     }
@@ -145,20 +154,13 @@
     return validateFields(applicationForm.querySelectorAll('input, select, textarea'));
   }
 
-  function updateRequiredFieldsMode() {
-    if (!applicationForm) return;
-
-    applicationForm.querySelectorAll('[required]').forEach(function (field) {
-      field.required = enforceApplicationRequiredFields;
-    });
-  }
-
   function updateSelectedPlanNotice(planInput) {
     if (!planInput) return;
     if (selectedPlanName) {
       selectedPlanName.textContent = planInput.closest('label')?.querySelector('span')?.textContent.trim() || planInput.value;
     }
-    if (selectedPlanNotice) selectedPlanNotice.hidden = false;
+    selectedPlanNotice.hidden = false;
+    planPicker.value = planInput.value;
   }
 
   function preselectRequestedPlan() {
@@ -179,10 +181,38 @@
 
   function setupPlanNotice() {
     if (!applicationForm) return;
-    applicationForm.querySelectorAll('input[name="package_interest"]').forEach(function (input) {
+    var plans = Array.from(applicationForm.querySelectorAll('input[name="package_interest"]'));
+    var useSek = new URLSearchParams(location.search).get('currency') === 'sek';
+    if (useSek) {
+      document.querySelectorAll('a[href^="index.html"]').forEach(function (link) {
+        var url = new URL(link.href);
+        url.searchParams.set('currency', 'sek');
+        link.href = url.href;
+      });
+    }
+    plans.forEach(function (input) {
+      var label = input.closest('label').querySelector('span');
+      if (useSek && input.dataset.sek) {
+        input.value = input.dataset.sek;
+        label.textContent = input.value;
+      }
+      planPicker.add(new Option(label.textContent, input.value));
       input.addEventListener('change', function () {
         updateSelectedPlanNotice(input);
       });
+    });
+    changePlan.addEventListener('click', function () {
+      planPicker.hidden = !planPicker.hidden;
+      changePlan.setAttribute('aria-expanded', String(!planPicker.hidden));
+      if (!planPicker.hidden) planPicker.focus();
+    });
+    planPicker.addEventListener('change', function () {
+      var input = plans[planPicker.selectedIndex];
+      input.checked = true;
+      updateSelectedPlanNotice(input);
+      planPicker.hidden = true;
+      changePlan.setAttribute('aria-expanded', 'false');
+      changePlan.focus();
     });
   }
 
@@ -202,6 +232,7 @@
       if (!shouldShow) input.value = '';
     }
 
+    applicationForm.addEventListener('reset', function () { queueMicrotask(update); });
     options.forEach(function (option) {
       option.addEventListener('change', update);
     });
@@ -243,7 +274,13 @@
 
   function showSuccessOverlay() {
     var overlay = document.getElementById('successOverlay');
-    if (overlay) overlay.classList.add('is-visible');
+    selectedPlanNotice.hidden = true;
+    planPicker.hidden = true;
+    changePlan.setAttribute('aria-expanded', 'false');
+    highestWizardStep = 0;
+    setWizardStep(0);
+    overlay.showModal();
+    overlay.querySelector('a').focus();
   }
 
   async function submitApplicationForm(event) {
@@ -259,15 +296,12 @@
     var form = event.currentTarget;
     var submitButton = form.querySelector('button[type="submit"]');
 
-    if (!submitButton || !validateApplicationBeforeSubmit()) {
+    if (!submitButton || submitButton.disabled || !validateApplicationBeforeSubmit()) {
       return;
     }
 
     if (hasHoneypotValue(form)) {
-      form.reset();
-      setWizardStep(0, true);
-      setApplicationStatus('Application sent successfully.', 'success');
-      showSuccessOverlay();
+      setApplicationStatus('Please leave the anti-spam fields empty and try again.', 'error');
       return;
     }
 
@@ -291,22 +325,8 @@
     setApplicationStatus('Sending your application...', 'pending');
 
     try {
-      var response = await fetch(endpoint, {
-        method: 'POST',
-        body: formData,
-        headers: {
-          Accept: 'application/json'
-        },
-        credentials: 'omit',
-        referrerPolicy: 'strict-origin-when-cross-origin'
-      });
-
-      if (!response.ok) {
-        throw new Error('Application submission failed.');
-      }
-
+      await sendCoachingForm(endpoint, formData);
       form.reset();
-      setWizardStep(0, true);
       setApplicationStatus('Application sent successfully.', 'success');
       showSuccessOverlay();
     } catch (error) {
@@ -348,13 +368,14 @@
     });
   });
 
-  updateRequiredFieldsMode();
-  preselectRequestedPlan();
+  // The wizard validates each section and can reveal a hidden invalid field.
+  applicationForm.noValidate = true;
   setupPlanNotice();
+  preselectRequestedPlan();
   setupConditionalField('currently_exercising', 'previousTrainingField', 'previousTrainingType');
   updateWizardMode();
   try {
-    sessionStorage.setItem('introSeen', '1');
+    sessionStorage.setItem('fitstronomy:intro-seen', '1');
   } catch (error) {
     // The form remains fully functional when browser storage is unavailable.
   }
