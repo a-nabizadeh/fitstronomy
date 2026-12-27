@@ -12,7 +12,7 @@ test('pricing cards, application labels and submitted amounts agree', () => {
   for (const [plan, eur, sek] of [
     ['workout-plan', 30, 330],
     ['plan-intro', 80, 850],
-    ['online', 50, 350],
+    ['online', 50, 550],
     ['in-person', 90, 750],
   ]) {
     const links = home.split('href="apply.html?plan=' + plan + '"');
